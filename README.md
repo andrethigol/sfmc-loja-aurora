@@ -68,5 +68,5 @@ Journey Builder · Automation Studio · Email Studio · Content Builder · Conta
 
 ## Autor
 
-**André** — em formação para Arquiteto de Soluções Salesforce Marketing Cloud.
+**Andre Lira** ([@andrethigol](https://github.com/andrethigol)) — em formação para Arquiteto de Soluções Salesforce Marketing Cloud.
 Acompanhe a jornada no LinkedIn.
