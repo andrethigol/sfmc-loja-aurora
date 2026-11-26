@@ -1,0 +1,41 @@
+%%[
+  /* E-mail 1 da Jornada de Boas-vindas — Loja Aurora (fictícia)
+     Fase 3: personalização com AMPscript e fallback para dados vazios */
+
+  SET @subKey   = _subscriberkey
+  SET @nome     = AttributeValue("PrimeiroNome")
+  SET @cidade   = AttributeValue("Cidade")
+
+  /* Fallback: se o nome estiver vazio, usa uma saudação genérica */
+  IF EMPTY(@nome) THEN
+    SET @saudacao = "Olá"
+  ELSE
+    SET @saudacao = CONCAT("Olá, ", PROPERCASE(@nome))
+  ENDIF
+
+  /* Busca as preferências do cliente na DE Consentimento */
+  SET @promocoes = Lookup("Consentimento", "Promocoes", "SubscriberKey", @subKey)
+
+  IF @promocoes == "True" THEN
+    SET @cupom = "AURORA10"
+  ENDIF
+]%%
+<!DOCTYPE html>
+<html lang="pt-BR">
+<body style="font-family: Arial, sans-serif; color: #222;">
+  <h1>%%=v(@saudacao)=%%! Bem-vindo(a) à Loja Aurora.</h1>
+
+  %%[ IF NOT EMPTY(@cidade) THEN ]%%
+    <p>Já separamos as novidades que mais fazem sucesso em %%=v(@cidade)=%%.</p>
+  %%[ ELSE ]%%
+    <p>Já separamos as novidades que mais fazem sucesso nesta estação.</p>
+  %%[ ENDIF ]%%
+
+  %%[ IF NOT EMPTY(@cupom) THEN ]%%
+    <p>Use o cupom <strong>%%=v(@cupom)=%%</strong> e ganhe 10% na primeira compra.</p>
+  %%[ ENDIF ]%%
+
+  <p><a href="%%=RedirectTo(CloudPagesURL(123))=%%">Escolha os temas que você quer receber</a></p>
+  <p style="font-size:12px;"><a href="%%unsub_center_url%%">Descadastrar</a></p>
+</body>
+</html>

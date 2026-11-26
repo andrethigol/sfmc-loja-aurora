@@ -1,0 +1,53 @@
+%%[
+  /* Central de Preferências — Loja Aurora (fictícia)
+     Fase 3. Acesso pelo link do e-mail via CloudPagesURL, que envia o
+     Subscriber Key criptografado no parâmetro qs (nunca na URL aberta). */
+
+  SET @subKey = _subscriberkey
+  SET @acao   = RequestParameter("acao")
+
+  IF EMPTY(@subKey) THEN
+    SET @erro = "Link inválido ou expirado. Abra esta página pelo link do seu e-mail."
+  ELSEIF @acao == "salvar" THEN
+    SET @novidades = IIF(RequestParameter("novidades") == "on", "True", "False")
+    SET @promocoes = IIF(RequestParameter("promocoes") == "on", "True", "False")
+    SET @optin     = IIF(@novidades == "True" OR @promocoes == "True", "True", "False")
+
+    /* Grava o consentimento com data e origem (registro para a LGPD) */
+    UpsertData("Consentimento", 1,
+      "SubscriberKey", @subKey,
+      "OptInEmail", @optin,
+      "Novidades", @novidades,
+      "Promocoes", @promocoes,
+      "DataConsentimento", Now(),
+      "Origem", "CloudPage_Preferencias")
+
+    SET @mensagem = "Preferências salvas."
+  ENDIF
+
+  IF NOT EMPTY(@subKey) THEN
+    SET @novidadesAtual = Lookup("Consentimento", "Novidades", "SubscriberKey", @subKey)
+    SET @promocoesAtual = Lookup("Consentimento", "Promocoes", "SubscriberKey", @subKey)
+  ENDIF
+]%%
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Preferências — Loja Aurora</title></head>
+<body style="font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto;">
+  <h1>Suas preferências</h1>
+
+  %%[ IF NOT EMPTY(@erro) THEN ]%%
+    <p>%%=v(@erro)=%%</p>
+  %%[ ELSE ]%%
+    %%[ IF NOT EMPTY(@mensagem) THEN ]%%<p><strong>%%=v(@mensagem)=%%</strong></p>%%[ ENDIF ]%%
+
+    <form method="post" action="%%=RequestParameter('PAGEURL')=%%">
+      <input type="hidden" name="acao" value="salvar">
+      <p><label><input type="checkbox" name="novidades" %%[ IF @novidadesAtual == "True" THEN ]%%checked%%[ ENDIF ]%%> Novidades e lançamentos</label></p>
+      <p><label><input type="checkbox" name="promocoes" %%[ IF @promocoesAtual == "True" THEN ]%%checked%%[ ENDIF ]%%> Promoções e cupons</label></p>
+      <p style="font-size:12px;">Usamos seus dados conforme a LGPD. Você pode mudar suas escolhas quando quiser.</p>
+      <button type="submit">Salvar</button>
+    </form>
+  %%[ ENDIF ]%%
+</body>
+</html>

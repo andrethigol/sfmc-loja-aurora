@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "SFMC — Loja Aurora (portfólio)",
+    "description": "Fase 3. Autenticação OAuth 2.0 Server-to-Server, gravação em Data Extension e disparo de evento de jornada. Preencha as variáveis num Environment do Postman — nunca publique client_id e client_secret no GitHub.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "subdomain", "value": "SEU_SUBDOMINIO" },
+    { "key": "client_id", "value": "" },
+    { "key": "client_secret", "value": "" },
+    { "key": "account_id", "value": "" },
+    { "key": "access_token", "value": "" },
+    { "key": "de_key_carrinho", "value": "Carrinho" },
+    { "key": "event_key_carrinho", "value": "APIEvent-carrinho-abandonado" }
+  ],
+  "item": [
+    {
+      "name": "1. Obter token (OAuth 2.0)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.collectionVariables.set('access_token', r.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "https://{{subdomain}}.auth.marketingcloudapis.com/v2/token",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"grant_type\": \"client_credentials\",\n  \"client_id\": \"{{client_id}}\",\n  \"client_secret\": \"{{client_secret}}\",\n  \"account_id\": \"{{account_id}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Inserir item de carrinho na DE",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "url": "https://{{subdomain}}.rest.marketingcloudapis.com/hub/v1/dataevents/key:{{de_key_carrinho}}/rowset",
+        "body": {
+          "mode": "raw",
+          "raw": "[\n  {\n    \"keys\": { \"IdCarrinho\": \"CART-0001\" },\n    \"values\": {\n      \"SubscriberKey\": \"003XXXXXXXXXXXXXXX\",\n      \"SKU\": \"AUR-VEST-001\",\n      \"DataAbandono\": \"2026-11-26T10:00:00\"\n    }\n  }\n]"
+        }
+      }
+    },
+    {
+      "name": "3. Disparar evento da Jornada de Carrinho Abandonado",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "url": "https://{{subdomain}}.rest.marketingcloudapis.com/interaction/v1/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ContactKey\": \"003XXXXXXXXXXXXXXX\",\n  \"EventDefinitionKey\": \"{{event_key_carrinho}}\",\n  \"Data\": {\n    \"SubscriberKey\": \"003XXXXXXXXXXXXXXX\",\n    \"EmailAddress\": \"cliente.ficticio@example.com\",\n    \"PrimeiroNome\": \"Ana\",\n    \"IdCarrinho\": \"CART-0001\"\n  }\n}"
+        }
+      }
+    }
+  ]
+}
