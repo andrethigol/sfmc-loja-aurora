@@ -19,7 +19,7 @@ Os dados de clientes estão no **Salesforce CRM** e os pedidos na **plataforma d
 
 | Pasta | Conteúdo | Fase |
 | --- | --- | --- |
-| [`docs/`](docs/) | Requisitos, arquitetura, glossário e decisões (ADRs) | 1 a 5 |
+| [`docs/`](docs/) | Requisitos, arquitetura, glossário, decisões (ADRs) e [diário de bordo](docs/03-diario-de-bordo.md) | 1 a 5 |
 | [`diagramas/`](diagramas/) | Modelo de dados e arquitetura de integração (Mermaid) | 2 e 4 |
 | [`sql/`](sql/) | Queries de segmentação para Automation Studio | 2 |
 | [`ampscript/`](ampscript/) | Templates de e-mail com personalização | 3 |
@@ -57,6 +57,7 @@ flowchart LR
 
 - [x] Fase 0 — Estrutura do repositório e plano
 - [ ] Fase 1 — Glossário e templates de e-mail
+- [x] Prática extra — REST API e Bulk API 2.0 do Salesforce com Postman ([diário](docs/03-diario-de-bordo.md))
 - [ ] Fase 2 — Modelo de dados, queries SQL e desenho das jornadas
 - [ ] Fase 3 — AMPscript, CloudPage e coleção de APIs
 - [ ] Fase 4 — Arquitetura de integração e ADRs
